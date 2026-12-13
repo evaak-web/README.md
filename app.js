@@ -13,11 +13,12 @@ const signs = [
   { name:"Fische", slug:"pisces", symbol:"♓", element:"Wasser", color:"#e4e4f1", ink:"#6d6d9d", description:"Mitfühlend, fantasievoll und feinfühlig." }
 ];
 const moods = [
-  { id:"base", label:"Basis", file:"base.png", title:"Basis-Sticker" },
-  { id:"happy", label:"Fröhlich", file:"happy.png", title:"Fröhlicher Sticker" },
-  { id:"annoyed", label:"Genervt", file:"annoyed.png", title:"Genervter Sticker" },
-  { id:"in-love", label:"Verliebt", file:"in-love.png", title:"Verliebter Sticker" }
+  { id:"base", label:"Basis", archiveName:"base", title:"Basis-Sticker" },
+  { id:"happy", label:"Fröhlich", archiveName:"happy", title:"Fröhlicher Sticker" },
+  { id:"annoyed", label:"Genervt", archiveName:"annoyed", title:"Genervter Sticker" },
+  { id:"in-love", label:"Verliebt", archiveName:"love", title:"Verliebter Sticker" }
 ];
+const stickerZipPath = "assets/zodiac-moods-all-48-sticker.zip";
 
 const grid = document.getElementById("zodiac-grid");
 const search = document.getElementById("search");
@@ -36,6 +37,9 @@ const downloadPack = document.getElementById("download-pack");
 const downloadMessage = document.getElementById("download-message");
 let selectedSign = null;
 let selectedMood = moods[0];
+let archivePromise = null;
+let currentStickerUrl = null;
+let renderVersion = 0;
 
 function renderSigns(filterText) {
   const query = (filterText || "").trim().toLocaleLowerCase("de");
@@ -58,13 +62,45 @@ function renderSigns(filterText) {
   emptySearch.hidden = filtered.length !== 0;
 }
 
-function assetPath(sign, mood) {
-  return "assets/" + sign.slug + "/" + mood.file;
+function assetName(sign, mood) {
+  return sign.slug + "-sticker-" + mood.archiveName + ".png";
 }
 
-function setMood(mood) {
+async function loadArchive() {
+  if (typeof JSZip === "undefined") throw new Error("Die ZIP-Bibliothek konnte nicht geladen werden.");
+  if (!archivePromise) {
+    archivePromise = fetch(stickerZipPath).then(function(response) {
+      if (!response.ok) throw new Error("Das Stickerpaket konnte nicht geladen werden.");
+      return response.blob();
+    }).then(function(blob) {
+      return JSZip.loadAsync(blob);
+    }).catch(function(error) {
+      archivePromise = null;
+      throw error;
+    });
+  }
+  return archivePromise;
+}
+
+async function getStickerBlob(sign, mood) {
+  const archive = await loadArchive();
+  const entry = archive.file(assetName(sign, mood));
+  if (!entry) throw new Error("Stickerdatei fehlt: " + assetName(sign, mood));
+  const bytes = await entry.async("uint8array");
+  return new Blob([bytes], {type:"image/png"});
+}
+
+function revokeCurrentStickerUrl() {
+  if (currentStickerUrl) {
+    URL.revokeObjectURL(currentStickerUrl);
+    currentStickerUrl = null;
+  }
+}
+
+async function setMood(mood) {
   if (!selectedSign) return;
   selectedMood = mood;
+  const version = ++renderVersion;
   document.querySelectorAll(".mood-tab").forEach(function(tab) {
     const active = tab.dataset.mood === mood.id;
     tab.classList.toggle("active", active);
@@ -72,24 +108,40 @@ function setMood(mood) {
   });
   moodName.textContent = mood.title;
   downloadMessage.textContent = "";
-  const path = assetPath(selectedSign, mood);
-  stickerImage.hidden = true;
-  stickerImage.onload = function() {
-    placeholder.hidden = true;
-    stickerImage.hidden = false;
-    stickerStatus.textContent = "Dein " + mood.label.toLocaleLowerCase("de") + "er Sticker ist bereit.";
-    downloadOne.disabled = false;
-  };
-  stickerImage.onerror = function() {
-    stickerImage.hidden = true;
-    placeholder.hidden = false;
-    stickerStatus.textContent = "Das freigegebene Stickerbild für diese Variante wird noch ergänzt.";
-    downloadOne.disabled = true;
-  };
+  stickerStatus.textContent = "Sticker wird geladen …";
   downloadOne.disabled = true;
-  stickerImage.src = path;
-  stickerImage.alt = selectedSign.name + " – " + mood.label;
-  updatePackageAvailability();
+  downloadPack.disabled = true;
+  stickerImage.hidden = true;
+  placeholder.hidden = false;
+  placeholderSymbol.textContent = selectedSign.symbol;
+  placeholderName.textContent = selectedSign.name;
+  revokeCurrentStickerUrl();
+
+  try {
+    const blob = await getStickerBlob(selectedSign, mood);
+    if (version !== renderVersion) return;
+    currentStickerUrl = URL.createObjectURL(blob);
+    stickerImage.onload = function() {
+      if (version !== renderVersion) return;
+      placeholder.hidden = true;
+      stickerImage.hidden = false;
+      stickerStatus.textContent = "Der " + mood.label.toLocaleLowerCase("de") + "e Sticker ist bereit.";
+      downloadOne.disabled = false;
+    };
+    stickerImage.onerror = function() {
+      if (version !== renderVersion) return;
+      stickerImage.hidden = true;
+      placeholder.hidden = false;
+      stickerStatus.textContent = "Dieses Stickerbild kann gerade nicht angezeigt werden.";
+      downloadOne.disabled = true;
+    };
+    stickerImage.src = currentStickerUrl;
+  } catch (error) {
+    if (version !== renderVersion) return;
+    stickerStatus.textContent = "Das Stickerpaket konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.";
+    downloadOne.disabled = true;
+  }
+  updatePackageAvailability(selectedSign);
 }
 
 function selectSign(sign) {
@@ -99,67 +151,63 @@ function selectSign(sign) {
   detailSubtitle.textContent = sign.description;
   placeholderSymbol.textContent = sign.symbol;
   placeholderName.textContent = sign.name;
-  document.querySelectorAll(".zodiac-card").forEach(function(card) {
-    card.classList.toggle("selected", card.getAttribute("aria-label") === sign.name + " auswählen");
-  });
+  renderSigns(search.value);
   setMood(selectedMood);
   detail.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
-function fileExists(path) {
-  return fetch(path, { method:"HEAD", cache:"no-store" }).then(function(response) { return response.ok; }).catch(function() { return false; });
+async function updatePackageAvailability(sign) {
+  if (!sign) return;
+  try {
+    const archive = await loadArchive();
+    if (!selectedSign || selectedSign.slug !== sign.slug) return;
+    const ready = moods.every(function(mood) { return Boolean(archive.file(assetName(sign, mood))); });
+    downloadPack.disabled = !ready;
+    if (ready) stickerStatus.textContent = "Alle vier Sticker dieses Sternzeichens sind bereit.";
+  } catch (error) {
+    downloadPack.disabled = true;
+  }
 }
 
-function updatePackageAvailability() {
-  if (!selectedSign) return;
-  Promise.all(moods.map(function(mood) { return fileExists(assetPath(selectedSign, mood)); })).then(function(results) {
-    const ready = results.every(Boolean);
-    downloadPack.disabled = !ready || typeof JSZip === "undefined";
-    if (ready && typeof JSZip !== "undefined") {
-      stickerStatus.textContent = "Alle vier Sticker dieses Sternzeichens sind bereit.";
-    }
-  });
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
 }
 
 downloadOne.addEventListener("click", async function() {
-  if (!selectedSign || !stickerImage.src) return;
+  if (!selectedSign) return;
   try {
-    const response = await fetch(assetPath(selectedSign, selectedMood));
-    if (!response.ok) throw new Error("Stickerdatei nicht gefunden");
-    const blob = await response.blob();
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = selectedSign.slug + "-" + selectedMood.id + ".png";
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const blob = await getStickerBlob(selectedSign, selectedMood);
+    saveBlob(blob, assetName(selectedSign, selectedMood));
     downloadMessage.textContent = "Der Sticker wurde heruntergeladen.";
   } catch (error) {
-    downloadMessage.textContent = "Der Sticker ist noch nicht verfügbar.";
+    downloadMessage.textContent = "Der Sticker ist gerade nicht verfügbar.";
   }
 });
 
 downloadPack.addEventListener("click", async function() {
-  if (!selectedSign || typeof JSZip === "undefined") return;
+  if (!selectedSign) return;
+  const sign = selectedSign;
   downloadPack.disabled = true;
   downloadMessage.textContent = "Dein Stickerpaket wird vorbereitet …";
   try {
-    const zip = new JSZip();
+    const packageZip = new JSZip();
     for (const mood of moods) {
-      const response = await fetch(assetPath(selectedSign, mood));
-      if (!response.ok) throw new Error("Stickerdatei nicht gefunden");
-      zip.file(selectedSign.slug + "-" + mood.id + ".png", await response.blob());
+      packageZip.file(assetName(sign, mood), await getStickerBlob(sign, mood));
     }
-    const blob = await zip.generateAsync({ type:"blob" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = selectedSign.slug + "-zodiac-moods.zip";
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const blob = await packageZip.generateAsync({type:"blob"});
+    saveBlob(blob, sign.slug + "-zodiac-moods.zip");
     downloadMessage.textContent = "Dein Stickerpaket wurde heruntergeladen.";
   } catch (error) {
-    downloadMessage.textContent = "Das Stickerpaket ist noch nicht vollständig verfügbar.";
+    downloadMessage.textContent = "Das Stickerpaket ist gerade nicht verfügbar.";
   } finally {
-    updatePackageAvailability();
+    updatePackageAvailability(sign);
   }
 });
 
@@ -167,6 +215,7 @@ search.addEventListener("input", function(event) { renderSigns(event.target.valu
 document.getElementById("close-detail").addEventListener("click", function() {
   detail.hidden = true;
   selectedSign = null;
+  revokeCurrentStickerUrl();
   renderSigns(search.value);
   document.getElementById("zeichen").scrollIntoView({ behavior:"smooth", block:"start" });
 });
