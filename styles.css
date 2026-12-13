@@ -110,3 +110,7 @@ h2 { margin:7px 0 0; font:600 clamp(30px,5vw,42px)/1.15 var(--serif); letter-spa
   .hero { min-height:420px; }
   .footer { flex-direction:column; align-items:flex-start; }
 }
+
+.hero-actions { position:relative; z-index:1; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; }
+.hero-download { border:1px solid #ffffff75; background:transparent; color:#fff; }
+.hero-download:hover { color:#fff; border-color:#fff; }
