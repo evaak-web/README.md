@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#271b43">
+  <meta name="description" content="Entdecke die Zodiac-Moods-Sticker der zwölf Sternzeichen.">
+  <title>Zodiac Moods – Sticker für deine Stimmung</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Zodiac Moods Startseite">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Zodiac <strong>Moods</strong></span>
+    </a>
+    <a class="top-link" href="#zeichen">Sticker entdecken <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+      <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+      <p class="eyebrow"><span class="eyebrow-star">✧</span> Dein Sternzeichen. Deine Stimmung.</p>
+      <h1 id="hero-title">Ein Mood für<br><span>jeden Moment.</span></h1>
+      <p class="hero-copy">Entdecke die Zodiac-Moods und finde den Sticker, der gerade zu dir passt.</p>
+      <a class="primary-button" href="#zeichen">Sternzeichen auswählen <span aria-hidden="true">→</span></a>
+      <div class="hero-stars" aria-hidden="true">✧　·　✦　·　✧</div>
+    </section>
+
+    <section class="zodiac-section" id="zeichen" aria-labelledby="zodiac-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow dark">Die zwölf Sternzeichen</p>
+          <h2 id="zodiac-title">Wen suchst du?</h2>
+        </div>
+        <label class="search-box">
+          <span class="sr-only">Sternzeichen suchen</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Sternzeichen suchen" autocomplete="off">
+        </label>
+      </div>
+      <div id="zodiac-grid" class="zodiac-grid" aria-live="polite"></div>
+      <p id="empty-search" class="empty-search" hidden>Kein Sternzeichen gefunden. Prüfe die Schreibweise.</p>
+    </section>
+
+    <section id="sign-detail" class="detail-section" aria-labelledby="detail-title" hidden>
+      <div class="detail-heading">
+        <div>
+          <p class="eyebrow dark">Dein Zodiac Mood</p>
+          <h2 id="detail-title"></h2>
+          <p id="detail-subtitle" class="detail-subtitle"></p>
+        </div>
+        <button id="close-detail" class="icon-button" type="button" aria-label="Auswahl schliessen">×</button>
+      </div>
+
+      <div class="mood-tabs" role="tablist" aria-label="Stimmung auswählen">
+        <button class="mood-tab active" type="button" data-mood="base" role="tab" aria-selected="true">Basis</button>
+        <button class="mood-tab" type="button" data-mood="happy" role="tab" aria-selected="false">Fröhlich</button>
+        <button class="mood-tab" type="button" data-mood="annoyed" role="tab" aria-selected="false">Genervt</button>
+        <button class="mood-tab" type="button" data-mood="in-love" role="tab" aria-selected="false">Verliebt</button>
+      </div>
+
+      <div class="sticker-panel">
+        <div id="sticker-stage" class="sticker-stage">
+          <div id="art-placeholder" class="art-placeholder">
+            <span id="placeholder-symbol" class="placeholder-symbol" aria-hidden="true">♈</span>
+            <span id="placeholder-name" class="placeholder-name">Widder</span>
+            <span class="placeholder-caption">Stickerbild wird vorbereitet</span>
+          </div>
+          <img id="sticker-image" class="sticker-image" alt="" hidden>
+          <span class="stage-spark spark-a" aria-hidden="true">✧</span>
+          <span class="stage-spark spark-b" aria-hidden="true">✦</span>
+        </div>
+        <div class="sticker-info">
+          <p id="mood-name" class="mood-label">Basis-Sticker</p>
+          <p id="sticker-status" class="sticker-status">Die freigegebenen Stickerbilder werden als Nächstes ergänzt.</p>
+          <div class="download-actions">
+            <button id="download-one" class="primary-button small-button" type="button" disabled>Sticker herunterladen <span aria-hidden="true">↓</span></button>
+            <button id="download-pack" class="secondary-button" type="button" disabled>Alle 4 als ZIP</button>
+          </div>
+          <p id="download-message" class="download-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mood-guide" aria-labelledby="mood-guide-title">
+      <p class="eyebrow dark">Vier Varianten pro Zeichen</p>
+      <h2 id="mood-guide-title">Für deine Stimmung gemacht.</h2>
+      <div class="mood-guide-grid">
+        <div class="guide-card"><span class="guide-emoji" aria-hidden="true">✧</span><strong>Basis</strong><span>Dein Sternzeichen als Sticker</span></div>
+        <div class="guide-card"><span class="guide-emoji" aria-hidden="true">☀</span><strong>Fröhlich</strong><span>Für die hellen Momente</span></div>
+        <div class="guide-card"><span class="guide-emoji" aria-hidden="true">☁</span><strong>Genervt</strong><span>Wenn es einfach reicht</span></div>
+        <div class="guide-card"><span class="guide-emoji" aria-hidden="true">♡</span><strong>Verliebt</strong><span>Ein bisschen Herz geht immer</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">✦</span><span>Zodiac <strong>Moods</strong></span></a>
+    <span>Mit Liebe unter den Sternen gestaltet.</span>
+  </footer>
+</body>
+</html>
