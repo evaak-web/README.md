@@ -91,7 +91,8 @@ async function loadArchive() {
 }
 
 async function getStickerBlob(sign, mood) {
-  const correctionPath = stickerCorrections[sign.slug + "-" + mood.id];
+  const correctionMood = mood.id === "in-love" ? "love" : mood.id;
+  const correctionPath = stickerCorrections[sign.slug + "-" + correctionMood];
   if (correctionPath) {
     const response = await fetch(correctionPath);
     if (!response.ok) throw new Error("Die korrigierte Stickerdatei konnte nicht geladen werden.");
