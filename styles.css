@@ -239,3 +239,22 @@ body::after {
 @media (max-width:760px) {
   .sticker-image { height: min(250px, 62vw); }
 }
+
+/* Keep every sticker inside the preview, including wide or tall artwork on phones. */
+.sticker-stage {
+  min-height: 360px;
+  padding: 20px;
+  overflow: visible;
+}
+.sticker-image {
+  width: min(76%, 320px);
+  height: min(280px, 60vw);
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+@media (max-width:760px) {
+  .sticker-stage { min-height: 300px; padding: 14px; }
+  .sticker-image { width: min(88%, 300px); height: min(240px, 62vw); }
+}
