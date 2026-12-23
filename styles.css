@@ -211,3 +211,31 @@ h2 { margin: 7px 0 0; font: 600 clamp(30px,5vw,42px)/1.15 var(--serif); letter-s
 .hero-actions { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
 .hero-download { border: 1px solid #ffffff75; background: transparent; color: #fff; }
 .hero-download:hover { color: #fff; border-color: #fff; }
+
+/* Quiet zodiac marks, subtle constellations and complete sticker previews. */
+[hidden] { display: none !important; }
+body::after {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 300'%3E%3Cg fill='none' stroke='%23cbb8ee' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 58l42 30 36-28 40 17 44-34 37 19 46-33 55 19 38-27'/%3E%3Cpath d='M66 198l30-38 47 14 34-42 42 27 39-36 52 17 40-31'/%3E%3Cpath d='M221 268l25-35 47 10 31-35 45 9'/%3E%3C/g%3E%3Cg fill='%23e7c77f'%3E%3Ccircle cx='26' cy='58' r='2'/%3E%3Ccircle cx='68' cy='88' r='2'/%3E%3Ccircle cx='104' cy='60' r='2.4'/%3E%3Ccircle cx='144' cy='77' r='2'/%3E%3Ccircle cx='188' cy='43' r='2.5'/%3E%3Ccircle cx='225' cy='62' r='2'/%3E%3Ccircle cx='271' cy='29' r='2'/%3E%3Ccircle cx='326' cy='48' r='2.3'/%3E%3Ccircle cx='364' cy='21' r='2'/%3E%3Ccircle cx='66' cy='198' r='2'/%3E%3Ccircle cx='96' cy='160' r='2.2'/%3E%3Ccircle cx='143' cy='174' r='2'/%3E%3Ccircle cx='177' cy='132' r='2'/%3E%3Ccircle cx='219' cy='159' r='2.3'/%3E%3Ccircle cx='258' cy='123' r='2'/%3E%3Ccircle cx='310' cy='140' r='2.2'/%3E%3Ccircle cx='350' cy='109' r='2'/%3E%3Ccircle cx='221' cy='268' r='2'/%3E%3Ccircle cx='246' cy='233' r='2.2'/%3E%3Ccircle cx='293' cy='243' r='2'/%3E%3Ccircle cx='324' cy='208' r='2'/%3E%3Ccircle cx='369' cy='217' r='2.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 560px 400px;
+  mix-blend-mode: screen;
+}
+.zodiac-symbol {
+  background: #292638 !important;
+  color: #d4c8e4 !important;
+  border-color: #51485e;
+}
+.sticker-image {
+  width: min(82%, 340px);
+  height: min(290px, 62vw);
+  object-fit: contain;
+}
+@media (max-width:760px) {
+  .sticker-image { height: min(250px, 62vw); }
+}
