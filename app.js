@@ -1,16 +1,16 @@
 const signs = [
-  { name:"Widder", slug:"aries", symbol:"♈", element:"Feuer", color:"#f3e4d8", ink:"#9b5637", description:"Mutig, direkt und voller Energie." },
-  { name:"Stier", slug:"taurus", symbol:"♉", element:"Erde", color:"#e9e4d5", ink:"#6e6948", description:"Genussvoll, ruhig und beständig." },
-  { name:"Zwillinge", slug:"gemini", symbol:"♊", element:"Luft", color:"#e5e8f2", ink:"#5d6b99", description:"Neugierig, lebendig und vielseitig." },
-  { name:"Krebs", slug:"cancer", symbol:"♋", element:"Wasser", color:"#dfeaf1", ink:"#547d9b", description:"Einfühlsam, intuitiv und herzlich." },
-  { name:"Löwe", slug:"leo", symbol:"♌", element:"Feuer", color:"#f4e8d1", ink:"#a27439", description:"Warmherzig, kreativ und selbstbewusst." },
-  { name:"Jungfrau", slug:"virgo", symbol:"♍", element:"Erde", color:"#e8e8dd", ink:"#68725c", description:"Aufmerksam, praktisch und klar." },
-  { name:"Waage", slug:"libra", symbol:"♎", element:"Luft", color:"#f0e5d5", ink:"#a07745", description:"Harmonisch, charmant und fair." },
-  { name:"Skorpion", slug:"scorpio", symbol:"♏", element:"Wasser", color:"#f0dfe4", ink:"#985669", description:"Intensiv, loyal und geheimnisvoll." },
-  { name:"Schütze", slug:"sagittarius", symbol:"♐", element:"Feuer", color:"#eee2dc", ink:"#a16748", description:"Abenteuerlustig, optimistisch und frei." },
-  { name:"Steinbock", slug:"capricorn", symbol:"♑", element:"Erde", color:"#e7e4df", ink:"#6a625b", description:"Zielstrebig, verlässlich und ausdauernd." },
-  { name:"Wassermann", slug:"aquarius", symbol:"♒", element:"Luft", color:"#deebef", ink:"#4e8390", description:"Unabhängig, ideenreich und originell." },
-  { name:"Fische", slug:"pisces", symbol:"♓", element:"Wasser", color:"#e4e4f1", ink:"#6d6d9d", description:"Mitfühlend, fantasievoll und feinfühlig." }
+  { name:"Widder", slug:"aries", symbol:"♈", element:"Feuer", color:"#292638", ink:"#d4c8e4", description:"Mutig, direkt und voller Energie." },
+  { name:"Stier", slug:"taurus", symbol:"♉", element:"Erde", color:"#292638", ink:"#d4c8e4", description:"Genussvoll, ruhig und beständig." },
+  { name:"Zwillinge", slug:"gemini", symbol:"♊", element:"Luft", color:"#292638", ink:"#d4c8e4", description:"Neugierig, lebendig und vielseitig." },
+  { name:"Krebs", slug:"cancer", symbol:"♋", element:"Wasser", color:"#292638", ink:"#d4c8e4", description:"Einfühlsam, intuitiv und herzlich." },
+  { name:"Löwe", slug:"leo", symbol:"♌", element:"Feuer", color:"#292638", ink:"#d4c8e4", description:"Warmherzig, kreativ und selbstbewusst." },
+  { name:"Jungfrau", slug:"virgo", symbol:"♍", element:"Erde", color:"#292638", ink:"#d4c8e4", description:"Aufmerksam, praktisch und klar." },
+  { name:"Waage", slug:"libra", symbol:"♎", element:"Luft", color:"#292638", ink:"#d4c8e4", description:"Harmonisch, charmant und fair." },
+  { name:"Skorpion", slug:"scorpio", symbol:"♏", element:"Wasser", color:"#292638", ink:"#d4c8e4", description:"Intensiv, loyal und geheimnisvoll." },
+  { name:"Schütze", slug:"sagittarius", symbol:"♐", element:"Feuer", color:"#292638", ink:"#d4c8e4", description:"Abenteuerlustig, optimistisch und frei." },
+  { name:"Steinbock", slug:"capricorn", symbol:"♑", element:"Erde", color:"#292638", ink:"#d4c8e4", description:"Zielstrebig, verlässlich und ausdauernd." },
+  { name:"Wassermann", slug:"aquarius", symbol:"♒", element:"Luft", color:"#292638", ink:"#d4c8e4", description:"Unabhängig, ideenreich und originell." },
+  { name:"Fische", slug:"pisces", symbol:"♓", element:"Wasser", color:"#292638", ink:"#d4c8e4", description:"Mitfühlend, fantasievoll und feinfühlig." }
 ];
 const moods = [
   { id:"base", label:"Basis", archiveName:"base", title:"Basis-Sticker" },
