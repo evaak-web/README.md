@@ -41,6 +41,7 @@ const moodName = document.getElementById("mood-name");
 const stickerStatus = document.getElementById("sticker-status");
 const downloadOne = document.getElementById("download-one");
 const downloadPack = document.getElementById("download-pack");
+const downloadAll = document.getElementById("download-all");
 const downloadMessage = document.getElementById("download-message");
 let selectedSign = null;
 let selectedMood = moods[0];
@@ -221,6 +222,28 @@ downloadPack.addEventListener("click", async function() {
     downloadMessage.textContent = "Das Stickerpaket ist gerade nicht verfügbar.";
   } finally {
     updatePackageAvailability(sign);
+  }
+});
+
+downloadAll.addEventListener("click", async function(event) {
+  event.preventDefault();
+  downloadAll.textContent = "48 Sticker werden vorbereitet …";
+  try {
+    const archive = await loadArchive();
+    for (const [key, correctionPath] of Object.entries(stickerCorrections)) {
+      const separator = key.lastIndexOf("-");
+      const slug = key.slice(0, separator);
+      const moodId = key.slice(separator + 1);
+      const archiveMood = moodId === "base" ? "base" : moodId === "love" ? "love" : moodId;
+      const response = await fetch(correctionPath);
+      if (!response.ok) throw new Error("Korrigierter Sticker konnte nicht geladen werden.");
+      archive.file(slug + "-sticker-" + archiveMood + ".png", await response.blob());
+    }
+    const blob = await archive.generateAsync({type:"blob"});
+    saveBlob(blob, "zodiac-moods-all-48-sticker.zip");
+    downloadAll.textContent = "Alle 48 Sticker herunterladen";
+  } catch (error) {
+    downloadAll.textContent = "Download fehlgeschlagen – erneut versuchen";
   }
 });
 
