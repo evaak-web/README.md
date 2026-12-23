@@ -19,6 +19,13 @@ const moods = [
   { id:"in-love", label:"Verliebt", archiveName:"love", title:"Verliebter Sticker" }
 ];
 const stickerZipPath = "assets/zodiac-moods-all-48-sticker.zip";
+const stickerCorrections = {
+  "taurus-love": "assets/taurus-sticker-love.png",
+  "aquarius-love": "assets/aquarius-sticker-love.png",
+  "pisces-love": "assets/pisces-sticker-love.png",
+  "sagittarius-annoyed": "assets/sagittarius-sticker-annoyed.png",
+  "capricorn-base": "assets/capricorn-sticker-base.png"
+};
 
 const grid = document.getElementById("zodiac-grid");
 const search = document.getElementById("search");
@@ -83,6 +90,12 @@ async function loadArchive() {
 }
 
 async function getStickerBlob(sign, mood) {
+  const correctionPath = stickerCorrections[sign.slug + "-" + mood.id];
+  if (correctionPath) {
+    const response = await fetch(correctionPath);
+    if (!response.ok) throw new Error("Die korrigierte Stickerdatei konnte nicht geladen werden.");
+    return response.blob();
+  }
   const archive = await loadArchive();
   const entry = archive.file(assetName(sign, mood));
   if (!entry) throw new Error("Stickerdatei fehlt: " + assetName(sign, mood));
