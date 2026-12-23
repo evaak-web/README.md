@@ -24,7 +24,8 @@ const stickerCorrections = {
   "aquarius-love": "assets/aquarius-sticker-love.png",
   "pisces-love": "assets/pisces-sticker-love.png",
   "sagittarius-annoyed": "assets/sagittarius-sticker-annoyed.png",
-  "capricorn-base": "assets/capricorn-sticker-base-v5.png"
+  "capricorn-base": "assets/capricorn-sticker-base-v5.png",
+  "capricorn-love": "assets/capricorn-sticker-love-v1.png"
 };
 
 const grid = document.getElementById("zodiac-grid");
