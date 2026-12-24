@@ -8,7 +8,12 @@ const zodiacCollections = [
       capricorn: {
         image: "assets/collection-christmas-capricorn.png",
         title: "Der gemütliche Steinbock",
-        description: "Mit warmem Getränk und rotem Strickschal geniesst der Steinbock einen ruhigen Weihnachtsmoment."
+        description: "Mit warmem Getränk und rotem Strickschal geniesst der Steinbock einen ruhigen Weihnachtsmoment.",
+        variants: [{
+          id: "geschenke", image: "assets/collection-christmas-capricorn-wrapping.png",
+          title: "Der sorgfältige Steinbock",
+          description: "Mit beiden Vorderbeinen packt der Steinbock sein Weihnachtsgeschenk sorgfältig ein und richtet das goldene Band."
+        }]
       }
     }
   },
@@ -43,6 +48,17 @@ let lastCollectionButton = null;
 
 function collectionCount(collection) {
   return Object.keys(collection.stickers).length;
+}
+
+function collectionEntries(collection) {
+  return Object.entries(collection.stickers).flatMap(function(entry) {
+    const slug = entry[0], sticker = entry[1];
+    return [{slug: slug, id: "basis", sticker: sticker}].concat(
+      (sticker.variants || []).map(function(variant) {
+        return {slug: slug, id: variant.id, sticker: variant};
+      })
+    );
+  });
 }
 
 function featuredCollection() {
@@ -87,7 +103,7 @@ function renderCollectionCards() {
     title.textContent = collection.title;
     const count = document.createElement("span");
     count.className = "collection-count";
-    count.textContent = collectionCount(collection) + " / " + signs.length + " Sticker";
+    count.textContent = collectionEntries(collection).length + " Sticker · " + collectionCount(collection) + " / " + signs.length + " Zeichen";
     label.append(eyebrow, title, count);
     if (collection.id === featured) {
       const badge = document.createElement("span");
@@ -111,7 +127,7 @@ function openCollection(collection) {
   collectionDescription.textContent = collection.description;
   collectionDetail.hidden = false;
   collectionZip.disabled = collectionCount(collection) === 0;
-  collectionZip.textContent = "Verfügbare als ZIP (" + collectionCount(collection) + ")";
+  collectionZip.textContent = "Verfügbare als ZIP (" + collectionEntries(collection).length + ")";
   collectionMessage.textContent = "";
   const first = signs.find(function(sign) { return collection.stickers[sign.slug]; }) || signs[0];
   selectCollectionSign(first);
@@ -136,15 +152,42 @@ function selectCollectionSign(sign) {
     else button.addEventListener("click", function() { selectCollectionSign(item); });
     collectionSigns.appendChild(button);
   });
+  const variantList = document.getElementById("collection-variants");
+  variantList.replaceChildren();
+  const variants = sticker ? [{id: "basis", title: sticker.title, sticker: sticker}].concat(
+    (sticker.variants || []).map(function(variant) {
+      return {id: variant.id, title: variant.title, sticker: variant};
+    })
+  ) : [];
+  variantList.hidden = variants.length < 2;
+  function showVariant(variant) {
+    const current = variant.sticker;
+    collectionPreview.src = current.image;
+    collectionPreview.alt = current.title;
+    collectionStickerTitle.textContent = current.title;
+    collectionStickerDescription.textContent = current.description;
+    collectionDownload.href = current.image;
+    collectionDownload.download = activeCollection.id + "-" + sign.slug + (variant.id === "basis" ? "" : "-" + variant.id) + ".png";
+    collectionDownload.hidden = false;
+    variantList.querySelectorAll("button").forEach(function(button) {
+      const active = button.dataset.variant === variant.id;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    collectionMessage.textContent = "";
+  }
   collectionPreview.hidden = !sticker;
   if (sticker) {
-    collectionPreview.src = sticker.image;
-    collectionPreview.alt = sticker.title;
-    collectionStickerTitle.textContent = sticker.title;
-    collectionStickerDescription.textContent = sticker.description;
-    collectionDownload.href = sticker.image;
-    collectionDownload.download = activeCollection.id + "-" + sign.slug + ".png";
-    collectionDownload.hidden = false;
+    variants.forEach(function(variant) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "collection-sign";
+      button.dataset.variant = variant.id;
+      button.textContent = variant.title;
+      button.addEventListener("click", function() { showVariant(variant); });
+      variantList.appendChild(button);
+    });
+    showVariant(variants[0]);
   } else {
     collectionStickerTitle.textContent = sign.name;
     collectionStickerDescription.textContent = "Dieser Sticker ist in Vorbereitung.";
@@ -168,10 +211,10 @@ collectionZip.addEventListener("click", async function() {
   try {
     if (typeof JSZip === "undefined") throw new Error("ZIP nicht verfügbar");
     const zip = new JSZip();
-    for (const [slug, sticker] of Object.entries(collection.stickers)) {
-      const response = await fetch(sticker.image);
+    for (const entry of collectionEntries(collection)) {
+      const response = await fetch(entry.sticker.image);
       if (!response.ok) throw new Error("Sticker nicht verfügbar");
-      zip.file(collection.id + "-" + slug + ".png", await response.blob());
+      zip.file(collection.id + "-" + entry.slug + (entry.id === "basis" ? "" : "-" + entry.id) + ".png", await response.blob());
     }
     saveBlob(await zip.generateAsync({type: "blob"}), collection.id + "-collection.zip");
     collectionMessage.textContent = "ZIP wurde heruntergeladen.";

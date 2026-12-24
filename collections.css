@@ -48,3 +48,5 @@
   .collection-card-text { padding:8px; }
   .collection-card-text strong { font-size:17px; }
 }
+
+.collection-variants { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
