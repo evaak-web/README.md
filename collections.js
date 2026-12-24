@@ -64,16 +64,20 @@ function renderCollectionCards() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "collection-card collection-" + collection.theme;
-    const cover = collection.stickers.capricorn || Object.values(collection.stickers)[0];
     const art = document.createElement("span");
     art.className = "collection-cover";
-    if (cover) {
+    art.setAttribute("aria-hidden", "true");
+    const covers = signs.filter(function(sign) { return collection.stickers[sign.slug]; });
+    const columns = covers.length <= 1 ? 1 : covers.length === 2 ? 2 : covers.length === 4 ? 2 : covers.length <= 9 ? 3 : 4;
+    art.style.gridTemplateColumns = "repeat(" + columns + ", minmax(0, 1fr))";
+    art.style.gridTemplateRows = "repeat(" + Math.max(1, Math.ceil(covers.length / columns)) + ", minmax(0, 1fr))";
+    covers.forEach(function(sign) {
       const image = document.createElement("img");
-      image.src = cover.image;
+      image.src = collection.stickers[sign.slug].image;
       image.alt = "";
       image.loading = "lazy";
       art.appendChild(image);
-    }
+    });
     const label = document.createElement("span");
     label.className = "collection-card-text";
     const eyebrow = document.createElement("span");
@@ -83,7 +87,7 @@ function renderCollectionCards() {
     title.textContent = collection.title;
     const count = document.createElement("span");
     count.className = "collection-count";
-    count.textContent = collectionCount(collection) + " von " + signs.length + " Stickern verfügbar";
+    count.textContent = collectionCount(collection) + " / " + signs.length + " Sticker";
     label.append(eyebrow, title, count);
     if (collection.id === featured) {
       const badge = document.createElement("span");
