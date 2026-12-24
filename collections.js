@@ -13,6 +13,10 @@ const zodiacCollections = [
           id: "geschenke", image: "assets/collection-christmas-capricorn-wrapping.png",
           title: "Der sorgfältige Steinbock",
           description: "Mit beiden Vorderbeinen packt der Steinbock sein Weihnachtsgeschenk sorgfältig ein und richtet das goldene Band."
+        }, {
+          id: "weihnachtsbaum", image: "assets/collection-christmas-capricorn-tree.png",
+          title: "Am Weihnachtsbaum",
+          description: "Der Steinbock bewundert zufrieden den geschmückten Baum mit seinen warmen Lichtern und goldenen Sternen."
         }]
       }
     }
